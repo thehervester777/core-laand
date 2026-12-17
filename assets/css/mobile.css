@@ -42,8 +42,13 @@
   /* ---------- engine: the stage panel is as wide as the screen ---------- */
   .engine:not(.is-pinned) .engine__visual { width: calc(100% + 2 * var(--gutter)); max-width: none; }
   .stage__frame { border-radius: 0; }
+  /* pinned scene: the panel spans the screen and fills the height left between the heading and the tabs;
+     its contents scale to whichever runs out first, so nothing is cut off on short phones */
+  .engine.is-pinned .engine__visual { width: auto; margin-inline: calc(var(--gutter) * -1); }
+  .engine.is-pinned .stage { width: 100%; }
+  .engine.is-pinned .stage__in { --u: min(calc(100cqw / var(--dw)), calc(100cqh / var(--dh))); height: 100cqh; }
 
-  /* ---------- industries: one full-width card per swipe, with a position bar ---------- */
+  /* ---------- industries: one full-width card at a time (pinned scroll, or swipe with a position bar) ---------- */
   .hscroll__track { gap: 0; padding-inline: 0; }
   .icard {
     flex: 0 0 100%; padding: 0 0 30px; border-radius: 0;
@@ -55,6 +60,7 @@
   .icard__meta { padding: 22px var(--gutter) 0; }
   .icard h3 { padding: 16px var(--gutter) 0; }
   .icard p { padding: 10px var(--gutter) 0; }
+  .industries.is-pinned .icard { flex-basis: 100vw; } /* pinned gallery: one full-screen card at a time */
   .icard--cta { padding: 28px var(--gutter) 34px; box-shadow: none; }
   .icard--cta:hover { box-shadow: none; }
 

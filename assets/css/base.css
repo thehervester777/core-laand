@@ -165,7 +165,9 @@ html.is-loading { overflow: hidden; }
 /* On dark surfaces shift to the lighter end of the accent ramp */
 .chapter--ink .serif,
 .is-ink .serif {
-  background: linear-gradient(130deg, var(--accent) 0%, var(--accent-hi) 60%, var(--accent) 100%);
+  /* background-image, not the `background` shorthand: the shorthand resets background-clip to border-box,
+     which turns the gradient into a solid block behind transparent text in current browsers */
+  background-image: linear-gradient(130deg, var(--accent) 0%, var(--accent-hi) 60%, var(--accent) 100%);
 }
 /* After CA.splitWords runs inside a .serif span, the text nodes move into .wi children so
    background-clip: text has nothing to clip on the container — clear it and re-apply the
@@ -182,7 +184,12 @@ html.is-loading { overflow: hidden; }
 }
 .chapter--ink .serif .wi,
 .is-ink .serif .wi {
-  background: linear-gradient(130deg, var(--accent) 0%, var(--accent-hi) 60%, var(--accent) 100%);
+  background-image: linear-gradient(130deg, var(--accent) 0%, var(--accent-hi) 60%, var(--accent) 100%);
+}
+/* Browsers without background-clip: text get a plain accent colour instead of invisible text */
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) {
+  .serif, .serif .wi { background: none; -webkit-text-fill-color: currentColor; color: var(--accent-text); }
+  .chapter--ink .serif, .chapter--ink .serif .wi, .is-ink .serif, .is-ink .serif .wi { color: var(--accent-hi); }
 }
 
 .lead {

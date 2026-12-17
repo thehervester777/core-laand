@@ -1,0 +1,41 @@
+/* Core Agency — legal pages (Privacy Policy, Terms of Service). Uses the same tokens and fonts as the main page. */
+:root {
+  --ink: #0a1b33; --paper: #f3f6fa; --white: #fff;
+  --accent: #2f6beb; --accent-fg: #1f55cc;
+  --fg: var(--ink); --fg-2: rgba(10,27,51,.72); --line: rgba(10,27,51,.14);
+  --f: "Aleo", "Noto Sans Bengali", "Rockwell", "Roboto Slab", Georgia, "Times New Roman", serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--fg); font-family: var(--f); font-size: 1.0625rem; line-height: 1.65; }
+a { color: var(--accent-fg); text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: -9999px; top: 8px; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 8px; z-index: 10; }
+.skip:focus { left: 8px; }
+
+.lh { border-bottom: 1px solid var(--line); background: var(--white); }
+.lh__in { max-width: 960px; margin: 0 auto; padding: 16px clamp(20px, 5vw, 40px); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em; }
+.brand svg { width: 30px; height: 30px; }
+.lh__back { font-size: .95rem; font-weight: 500; }
+
+main { max-width: 760px; margin: 0 auto; padding: clamp(40px, 7vw, 80px) clamp(20px, 5vw, 40px) clamp(56px, 8vw, 96px); }
+.eyebrow { margin: 0 0 14px; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-fg); font-weight: 600; }
+h1 { margin: 0 0 8px; font-weight: 420; font-size: clamp(2rem, 5.4vw, 3.1rem); line-height: 1.08; letter-spacing: -0.018em; text-wrap: balance; }
+.meta { margin: 0 0 36px; color: var(--fg-2); font-size: .98rem; }
+h2 { margin: 2.2em 0 .5em; font-weight: 600; font-size: 1.32rem; line-height: 1.25; letter-spacing: -0.008em; }
+p, li { text-wrap: pretty; }
+p { margin: 0 0 1em; }
+ul { margin: 0 0 1em; padding-left: 1.25em; }
+li { margin: .3em 0; }
+address { font-style: normal; margin: 0 0 1em; }
+.toc { margin: 0 0 2.4em; padding: 18px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); font-size: .98rem; }
+.toc b { display: block; margin-bottom: 6px; }
+.toc ol { margin: 0; padding-left: 1.2em; columns: 2; column-gap: 28px; }
+.toc li { margin: 0; padding: .15em 0; break-inside: avoid; }
+@media (max-width: 560px) { .toc ol { columns: 1; } }
+
+.lf { border-top: 1px solid var(--line); background: var(--white); }
+.lf__in { max-width: 960px; margin: 0 auto; padding: 22px clamp(20px, 5vw, 40px); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: .92rem; color: var(--fg-2); }
+.lf__in nav { display: flex; gap: 20px; }

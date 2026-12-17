@@ -1,0 +1,111 @@
+/* =========================================================
+   Phones — edge to edge
+   On a phone the big blocks (device mock-ups, cards, comparison rows, quotes, the ROI card
+   and the demo form) run the full width of the screen: no side insets and no rounded
+   outer corners. Text keeps the page gutter as its own inner padding, so headings and card
+   copy still line up on one left edge. Loaded last, so it only overrides.
+   ========================================================= */
+
+/* notches and rounded screens (landscape phones): bars never sit under a cut-out */
+.header__bar {
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+.menu {
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  padding-bottom: calc(36px + env(safe-area-inset-bottom));
+}
+.footer {
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 640px) {
+  :root {
+    --radius-xl: 0px; /* chapter curtains, use-case cards, ROI card, quotes */
+    --radius-l: 0px;  /* demo form, industry cards, use-case widgets */
+  }
+
+  /* ---------- chapters: straight, full-width sections ---------- */
+  .chapter--curtain,
+  .chapter--ink.chapter--curtain { box-shadow: none; }
+
+  /* ---------- hero: the POS runs the full width, no bezel ---------- */
+  .hero__cta .btn { max-width: none; }
+  .dev { width: 100%; }
+  .device__frame {
+    padding: 0; border-radius: 0; background: none;
+    box-shadow: 0 -1px 0 rgba(243,246,250, 0.16), 0 1px 0 rgba(243,246,250, 0.16);
+  }
+  .pos { border-radius: 0; }
+  .chip--b { right: 12px; }
+
+  /* ---------- engine: the stage panel is as wide as the screen ---------- */
+  .engine:not(.is-pinned) .engine__visual { width: calc(100% + 2 * var(--gutter)); max-width: none; }
+  .stage__frame { border-radius: 0; }
+
+  /* ---------- industries: one full-width card per swipe, with a position bar ---------- */
+  .hscroll__track { gap: 0; padding-inline: 0; }
+  .icard {
+    flex: 0 0 100%; padding: 0 0 30px; border-radius: 0;
+    box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line);
+  }
+  .icard:not(:first-child) { box-shadow: inset 1px 0 0 var(--line), inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); } /* a divider only where two cards meet mid-swipe */
+  .icard:hover { transform: none; }
+  .icard__art { border-radius: 0; }
+  .icard__meta { padding: 22px var(--gutter) 0; }
+  .icard h3 { padding: 16px var(--gutter) 0; }
+  .icard p { padding: 10px var(--gutter) 0; }
+  .icard--cta { padding: 28px var(--gutter) 34px; box-shadow: none; }
+  .icard--cta:hover { box-shadow: none; }
+
+  .industries__hint { display: none; }
+  .industries.has-pager .industries__foot {
+    display: flex; align-items: center; gap: 18px; margin-top: 22px; padding: 0 var(--gutter);
+    font: 600 0.8rem/1 var(--f-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-2);
+  }
+
+  /* ---------- use cases ---------- */
+  .usecases { padding-inline: 0; }
+  .usecases__head { padding-inline: var(--gutter); }
+  .ucard {
+    padding: 30px var(--gutter) 34px; margin-bottom: 12px; border-radius: 0;
+    box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line);
+  }
+  .ucard__widget { margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
+
+  /* ---------- ROI calculator ---------- */
+  .roi { padding-inline: 0; }
+  .roi__copy { padding-inline: var(--gutter); }
+  .roi__card {
+    padding: 30px var(--gutter) 34px; border-radius: 0;
+    box-shadow: 0 1px 0 rgba(243,246,250, 0.11), 0 -1px 0 rgba(243,246,250, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* ---------- comparison: each capability is a full-width row ---------- */
+  .compare { padding-inline: 0; }
+  .compare__head { padding-inline: var(--gutter); }
+  .cmp tbody { gap: 10px; }
+  .cmp tbody tr {
+    padding: 22px var(--gutter) 14px; border-radius: 0;
+    box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line);
+  }
+  .cmp td.cmp__core {
+    width: calc(100% + 2 * var(--gutter)); margin: 4px calc(var(--gutter) * -1) 6px;
+    padding: 14px var(--gutter); border-radius: 0;
+  }
+
+  /* ---------- voices ---------- */
+  .voices { padding-inline: 0; gap: 40px; }
+  .voices__sticky { padding-inline: var(--gutter); }
+  .voices__list { gap: 12px; padding-block: 0; }
+  .quote {
+    padding: 34px var(--gutter) 32px; border-radius: 0;
+    box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line);
+  }
+
+  /* ---------- demo form: a full-width white sheet ---------- */
+  .demo { padding-inline: 0; }
+  .demo__copy { padding-inline: var(--gutter); }
+  .form { border-radius: 0; box-shadow: none; }
+  .form__head, .form__body { padding-inline: var(--gutter); }
+}

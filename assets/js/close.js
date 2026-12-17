@@ -28,30 +28,72 @@
     const done = $('[data-done]', form);
     const submit = $('button[type="submit"]', form);
     const labels = $$('.roll__in > span', submit);
+    const summary = $('[data-summary]', form);
+    const summaryTitle = $('[data-summary-title]', form);
+    const summaryList = $('[data-summary-list]', form);
 
+    // Required fields, in page order. Radio groups share one name, so read values by name.
     const rules = {
       business: (v) => (v.trim() ? '' : 'Please tell us your business name.'),
-      name: (v) => (v.trim() ? '' : 'Please tell us your name.'),
-      phone: (v) => (v.replace(/\D/g, '').length >= 8 ? '' : 'Enter a phone number we can call.'),
-      email: (v) => (!v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'That email address doesn’t look right.'),
       type: (v) => (v ? '' : 'Choose your business type.'),
-      outlets: (v) => (v ? '' : 'How many outlets do you run?'),
+      outlets: (v) => (v ? '' : 'Choose how many outlets you run.'),
+      name: (v) => (v.trim() ? '' : 'Please tell us your name.'),
+      phone: (v) => (v.replace(/\D/g, '').length >= 8 ? '' : 'Enter a phone number we can call, like 01712 345678.'),
+      email: (v) => (!v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'Check the email address. It should look like name@company.com.'),
     };
-    const check = (el) => {
-      const rule = rules[el.name];
-      if (!rule) return true;
-      const msg = rule(el.value);
-      const field = el.closest('.field');
+    const names = Object.keys(rules);
+    const first = (name) => form.querySelector(`[name="${name}"]`); // first control of the field (first radio of a group)
+    const valueOf = (name) => form.elements.namedItem(name).value;
+    const fieldOf = (name) => first(name).closest('.field');
+
+    const check = (name) => {
+      const msg = rules[name](valueOf(name));
+      const field = fieldOf(name);
       field.classList.toggle('is-invalid', Boolean(msg));
       $('.field__err', field).textContent = msg;
-      el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      (field.getAttribute('role') === 'radiogroup' ? field : first(name)).setAttribute('aria-invalid', msg ? 'true' : 'false');
       return !msg;
     };
-    const controls = () => $$('input, select, textarea', form).filter((el) => el.name && rules[el.name]);
 
-    form.addEventListener('input', (e) => { if (e.target.closest('.field.is-invalid')) check(e.target); });
-    form.addEventListener('focusout', (e) => { if (e.target.name && e.target.value) check(e.target); });
-    form.addEventListener('change', (e) => { if (e.target.name) check(e.target); });
+    // Error summary: lists every invalid field with a link that moves focus into it.
+    const renderSummary = () => {
+      const bad = names.filter((n) => fieldOf(n).classList.contains('is-invalid'));
+      if (!bad.length) { summary.hidden = true; return; }
+      summaryTitle.textContent = bad.length === 1 ? 'Please fix 1 field to continue' : `Please fix ${bad.length} fields to continue`;
+      summaryList.replaceChildren(...bad.map((n) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `#${first(n).id}`;
+        a.textContent = $('.field__err', fieldOf(n)).textContent;
+        li.appendChild(a);
+        return li;
+      }));
+      summary.hidden = false;
+    };
+    summary.addEventListener('click', (e) => {
+      const a = e.target.closest('a');
+      if (!a) return;
+      e.preventDefault();
+      e.stopPropagation(); // keep the page-level anchor scroller out of it
+      const target = document.getElementById(a.getAttribute('href').slice(1));
+      if (target) target.focus();
+    });
+
+    // Validate when leaving a field (only if something was entered) and on submit.
+    // While typing, only re-check a field that is already showing an error.
+    const nameOf = (el) => (el.name && rules[el.name] ? el.name : '');
+    form.addEventListener('input', (e) => {
+      const n = nameOf(e.target);
+      if (n && fieldOf(n).classList.contains('is-invalid')) { check(n); if (!summary.hidden) renderSummary(); }
+    });
+    form.addEventListener('focusout', (e) => {
+      const n = nameOf(e.target);
+      if (n && e.target.type !== 'radio' && e.target.value) { check(n); if (!summary.hidden) renderSummary(); }
+    });
+    form.addEventListener('change', (e) => {
+      const n = nameOf(e.target);
+      if (n) { check(n); if (!summary.hidden) renderSummary(); }
+    });
 
     const setLabel = (text) => labels.forEach((l) => { l.textContent = text; });
 
@@ -59,23 +101,29 @@
       e.preventDefault();
       if (form.elements.website && form.elements.website.value) return; // honeypot
 
-      const results = controls().map(check);
+      const results = names.map(check);
+      renderSummary();
       if (results.includes(false)) {
-        const bad = controls().find((el) => el.closest('.field.is-invalid'));
-        if (bad) bad.focus();
+        summary.focus();
         if (!CA.reduced) gsap.fromTo(form, { x: -10 }, { x: 0, duration: 0.7, ease: 'elastic.out(1, 0.35)', clearProps: 'transform' });
         return;
       }
 
       const original = labels[0] ? labels[0].textContent : '';
       submit.disabled = true;
+      form.setAttribute('aria-busy', 'true');
       setLabel('Sending…');
       try {
-        await CA.submitDemo(Object.fromEntries(new FormData(form)));
+        const data = Object.fromEntries(new FormData(form));
+        await CA.submitDemo(data);
+        const put = (key, text) => { const n = $(`[data-recap="${key}"]`, done); if (n) n.textContent = text; };
+        put('business', data.business.trim());
+        put('contact', `${data.name.trim()} · ${data.phone.trim()}`);
+        put('time', data.time || 'Any time');
         done.hidden = false;
         if (!CA.reduced) {
           gsap.fromTo(done, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 });
-          gsap.from(done.children, { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.08, delay: 0.15, ease: 'expo.out' });
+          gsap.from($('.form__done-in', done).children, { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.08, delay: 0.15, ease: 'expo.out' });
         }
         const done_h3 = $('h3', done);
         if (done_h3) { done_h3.setAttribute('tabindex', '-1'); done_h3.focus({ preventScroll: true }); }
@@ -85,6 +133,7 @@
         setTimeout(() => setLabel(original), 2600);
       } finally {
         submit.disabled = false;
+        form.removeAttribute('aria-busy');
         if (labels[0] && labels[0].textContent === 'Sending…') setLabel(original);
       }
     });
@@ -95,9 +144,11 @@
         form.reset();
         $$('.field.is-invalid', form).forEach((f) => f.classList.remove('is-invalid'));
         $$('.field__err', form).forEach((n) => { n.textContent = ''; });
+        $$('[aria-invalid]', form).forEach((n) => n.setAttribute('aria-invalid', 'false'));
+        summary.hidden = true;
         done.hidden = true;
-        const first = $('input', form);
-        if (first) first.focus({ preventScroll: true });
+        const firstInput = $('input', form);
+        if (firstInput) firstInput.focus({ preventScroll: true });
       });
     }
   };

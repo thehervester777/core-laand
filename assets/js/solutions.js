@@ -260,7 +260,22 @@
           });
         }, { threshold: 0.15 });
         cards.forEach((c) => io.observe(c));
-        return () => { io.disconnect(); fx.forEach((f) => f.pause()); };
+
+        // phones: the cards swipe natively, so the "01 / 07" bar follows the scroll position
+        const onSwipe = () => {
+          const max = Math.max(1, track.scrollWidth - track.clientWidth);
+          const p = Math.min(1, Math.max(0, track.scrollLeft / max));
+          if (bar) bar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+          if (cur) cur.textContent = CA.pad2(Math.min(total, Math.round(p * (cards.length - 1)) + 1));
+        };
+        track.addEventListener('scroll', onSwipe, { passive: true });
+        onSwipe();
+        sec.classList.add('has-pager');
+        return () => {
+          track.removeEventListener('scroll', onSwipe);
+          sec.classList.remove('has-pager');
+          io.disconnect(); fx.forEach((f) => f.pause());
+        };
       });
     }
 

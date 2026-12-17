@@ -1,7 +1,8 @@
 # Core Agency — landing page
 
 An immersive, scroll-driven landing page for Core Agency (cloud POS for Bangladesh).
-Static and build-free: plain HTML / CSS / vanilla JS. GSAP, ScrollTrigger and Lenis load from the jsDelivr CDN.
+Static and build-free: plain HTML / CSS / vanilla JS. GSAP, ScrollTrigger and Lenis are self-hosted in `assets/vendor/`,
+so the page makes no requests to other domains.
 
 ## Run it
 
@@ -29,8 +30,10 @@ assets/js/main.js       preloader + ordered, non-blocking start-up
 
 - **Mouse / trackpad, ≥ 1024 px:** Lenis smooth scrolling + pinned, scrubbed sequences (hero iris, engine, industries).
 - **Touch devices and small screens:** native scrolling, no pins, lighter layouts (stacked comparison cards, swipeable gallery, auto-cycling engine stage).
+- **Phones (≤ 640 px):** edge to edge (`assets/css/mobile.css`): cards, the device mock-ups, comparison rows, quotes, the ROI card and the demo form
+  run the full screen width with square corners; text keeps the page gutter as inner padding. Safe-area insets are respected (`viewport-fit=cover`).
 - **`prefers-reduced-motion`:** fully static page, no preloader.
-- **No JS / CDN blocked:** the page degrades to a readable static site.
+- **No JS / scripts blocked:** the page degrades to a readable static site.
 
 ## Immersion layer (`fx.js` + `fx.css`)
 
@@ -61,8 +64,8 @@ Performance rules specific to this layer (checked with a scripted full-page scro
 
 ## Typography
 
-One family everywhere: **Aleo**, a modern slab serif with real weights (variable, 100-900) and true italics, linked from Google Fonts in `index.html`
-and set once in `:root` (`assets/css/base.css`) as `--f-aleo`. The tokens `--f-display`, `--f-serif` and `--f-sans` are kept as three names
+One family everywhere: **Aleo**, a modern slab serif with real weights (variable, 100-900) and true italics, self-hosted as variable WOFF2 files in `assets/fonts/`
+(declared in `assets/css/fonts.css`, the two Latin files preloaded in `index.html`) and set once in `:root` (`assets/css/base.css`) as `--f-aleo`. The tokens `--f-display`, `--f-serif` and `--f-sans` are kept as three names
 (the stylesheets were written for a display / body split) but all three resolve to Aleo.
 
 - **Hierarchy** comes from size, weight and the italic accent words, not from a second family. Display sizes are light (weights 300-380) with mildly
@@ -102,3 +105,9 @@ The form validates and shows a success state, but it is front-end only. Implemen
 Anything that loops runs only while its section is on screen (IntersectionObserver / `.is-live`);
 ambient motion is CSS keyframes or a small canvas; per-frame work uses transforms/opacity only;
 no `backdrop-filter` or blend modes over scrolling content.
+
+## SEO files
+
+- `robots.txt` and `sitemap.xml` assume the site lives at `https://coreagency.com.bd/`. If the domain differs, replace it there
+  and in the canonical, `og:url`, `og:image` and JSON-LD URLs in `index.html`, `privacy.html` and `terms.html`.
+- `privacy.html` and `terms.html` are plain starting templates: have them reviewed by a lawyer before going live.
